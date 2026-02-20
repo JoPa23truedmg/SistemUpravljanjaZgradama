@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="BuildingManager.API/BuildingManager.API.csproj" />
+  <Project Path="BuildingManager.Client/BuildingManager.Client.csproj" />
+  <Project Path="BuildingManager.Shared/BuildingManager.Shared.csproj" />
+</Solution>
