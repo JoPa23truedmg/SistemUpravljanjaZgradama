@@ -1,0 +1,78 @@
+﻿@page "/zgrade"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@using Microsoft.AspNetCore.Authorization
+@inject IZgradaService ZgradaService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@attribute [Authorize]
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Lista Zgrada</h3>
+    <button class="btn btn-primary" @onclick="DodajNovu">Dodaj Novu Zgradu</button>
+</div>
+
+@if (ZgradaService.Zgrade == null)
+{
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Učitavanje...</span>
+    </div>
+}
+else if (ZgradaService.Zgrade.Count == 0)
+{
+    <div class="alert alert-info">Nema pronađenih zgrada u bazi.</div>
+}
+else
+{
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Naziv</th>
+                <th>Adresa</th>
+                <th>Spratovi</th>
+                <th>Godina</th>
+                <th>Akcije</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var zgrada in ZgradaService.Zgrade)
+            {
+                <tr>
+                    <td>@zgrada.Naziv</td>
+                    <td>@zgrada.Adresa</td>
+                    <td>@zgrada.BrojSpratova</td>
+                    <td>@zgrada.GodinaIzgradnje</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" @onclick="(() => Obrisi(zgrada.IdZgrade))">
+                            <i class="bi bi-trash"></i> Obriši
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await ZgradaService.GetZgrade();
+    }
+
+    async Task Obrisi(int id)
+    {
+        // Jednostavna JS potvrda u browseru
+        bool potvrdjeno = await JSRuntime.InvokeAsync<bool>("confirm", "Da li ste sigurni da želite da obrišete ovu zgradu?");
+
+        if (potvrdjeno)
+        {
+            await ZgradaService.DeleteZgrada(id);
+            await ZgradaService.GetZgrade(); // Osveži listu na ekranu
+        }
+    }
+
+    void DodajNovu()
+    {
+        Navigation.NavigateTo("/dodaj-zgradu");
+    }
+}

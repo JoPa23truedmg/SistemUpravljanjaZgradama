@@ -1,0 +1,67 @@
+﻿@page "/dodaj-zgradu"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@inject IZgradaService ZgradaService
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Unos Nove Zgrade</h4>
+        </div>
+        <div class="card-body">
+            <EditForm Model="novaZgrada" OnValidSubmit="Sacuvaj">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label class="form-label">Naziv Zgrade</label>
+                    <InputText @bind-Value="novaZgrada.Naziv" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Adresa</label>
+                    <InputText @bind-Value="novaZgrada.Adresa" class="form-control" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Broj Spratova</label>
+                        <InputNumber @bind-Value="novaZgrada.BrojSpratova" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Godina Izgradnje</label>
+                        <InputNumber @bind-Value="novaZgrada.GodinaIzgradnje" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Tip Zgrade</label>
+                    <InputSelect @bind-Value="novaZgrada.TipZgrade" class="form-control">
+                        <option value="">Izaberi...</option>
+                        <option value="Stambena">Stambena</option>
+                        <option value="Poslovna">Poslovna</option>
+                    </InputSelect>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-secondary" @onclick="Nazad">Otkaži</button>
+                    <button type="submit" class="btn btn-success">Sačuvaj Zgradu</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    Zgrada novaZgrada = new Zgrada();
+
+    async Task Sacuvaj()
+    {
+        await ZgradaService.CreateZgrada(novaZgrada);
+        Navigation.NavigateTo("/zgrade");
+    }
+
+    void Nazad() => Navigation.NavigateTo("/zgrade");
+}

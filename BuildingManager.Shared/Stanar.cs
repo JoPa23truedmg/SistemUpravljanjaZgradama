@@ -19,7 +19,7 @@ public class Stanar
     public string? Telefon { get; set; } // [cite: 27]
 
     [EmailAddress]
-    public string? Email { get; set; } // [cite: 27]
+    public string? Email { get; set; } 
 
-    public string? AdresaPrebivalista { get; set; } // [cite: 28]
+    public string? AdresaPrebivalista { get; set; } 
 }

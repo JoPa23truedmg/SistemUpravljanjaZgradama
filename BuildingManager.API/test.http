@@ -1,0 +1,16 @@
+﻿# Koristimo HTTP (bez S) i port 5128
+@host = http://localhost:5128
+
+### 1. LOGIN
+# @name login
+POST {{host}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "aleks@email.com",
+  "lozinka": "aleks123"
+}
+
+### 2. LISTA ZGRADA (Samo ako login prođe)
+GET {{host}}/api/Zgradas
+Authorization: Bearer {{login.response.body.token}}

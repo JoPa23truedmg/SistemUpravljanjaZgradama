@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -6,10 +8,23 @@
 
     <main>
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            @* Ovaj deo prikazuje ko je ulogovan u gornjem desnom uglu *@
+            <AuthorizeView>
+                <Authorized>
+                    <span class="me-3">Ulogovani ste kao: <b>@context.User.Identity?.Name</b></span>
+                    <a href="logout" class="btn btn-outline-danger btn-sm">Odjavi se</a>
+                </Authorized>
+                <NotAuthorized>
+                    <span class="me-3">Niste prijavljeni</span>
+                    <a href="login" class="btn btn-primary btn-sm">Prijavi se</a>
+                </NotAuthorized>
+            </AuthorizeView>
+
+            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank" class="ms-3">About</a>
         </div>
 
         <article class="content px-4">
+            @* Ovde se učitavaju tvoje stranice (Home, Login, Zgrade...) *@
             @Body
         </article>
     </main>
