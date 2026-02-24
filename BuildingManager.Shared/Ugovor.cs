@@ -7,30 +7,30 @@ namespace BuildingManager.Shared.Models;
 public class Ugovor
 {
     [Key]
-    public int IdUgovora { get; set; } // [cite: 31]
+    public int IdUgovora { get; set; } 
 
     [Required]
-    public int IdStana { get; set; } // [cite: 32]
+    public int IdStana { get; set; } 
 
     [Required]
-    public int IdStanara { get; set; } // [cite: 33]
+    public int IdStanara { get; set; } 
 
     [Required]
-    public DateTime DatumPocetka { get; set; } // [cite: 34]
+    public DateTime DatumPocetka { get; set; } 
 
-    public DateTime? DatumZavrsetka { get; set; } // [cite: 34]
+    public DateTime? DatumZavrsetka { get; set; } 
 
-    public decimal Depozit { get; set; } // [cite: 34]
+    public decimal Depozit { get; set; } 
 
-    public decimal MesecnaNaknada { get; set; } // [cite: 34]
+    public decimal MesecnaNaknada { get; set; } 
 
-    public string Status { get; set; } = "Aktivan"; // [cite: 34]
+    public string Status { get; set; } = "Aktivan"; 
 
     
     [ForeignKey("IdStana")]
-    public Stan? Stan { get; set; } // OVO DODAJ
+    public Stan? Stan { get; set; } 
 
     
     [ForeignKey("IdStanara")]
-    public Stanar? Stanar { get; set; } // OVO DODAJ
+    public Stanar? Stanar { get; set; } 
 }
