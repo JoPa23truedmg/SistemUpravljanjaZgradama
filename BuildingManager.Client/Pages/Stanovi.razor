@@ -1,0 +1,286 @@
+﻿@page "/stanovi"
+@page "/stanovi/{IdZgrade:int}"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@using Microsoft.AspNetCore.WebUtilities
+@inject IStanService StanService
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<div class="container-fluid animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">
+            <i class="bi bi-building"></i>
+            @(IdZgrade > 0 ? "Stanovi u izabranoj zgradi" : "Svi Stanovi u sistemu")
+        </h3>
+        <div class="d-flex gap-2">
+            @if (IdZgrade > 0)
+            {
+                <button class="btn btn-primary shadow-sm" @onclick="DodajStan">
+                    <i class="bi bi-plus-circle"></i> Dodaj Novi Stan
+                </button>
+            }
+            <button class="btn btn-outline-secondary shadow-sm" @onclick="Nazad">
+                <i class="bi bi-arrow-left"></i> Nazad na Zgrade
+            </button>
+        </div>
+    </div>
+
+    @if (StanService.Stanovi != null && StanService.Stanovi.Count > 0)
+    {
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 text-center border-0 shadow-sm" style="border-left: 5px solid #1b6ec2 !important;">
+                    <small class="text-muted text-uppercase fw-bold">Ukupno stanova</small>
+                    <h2 class="mb-0 fw-bold">@StanService.Stanovi.Count</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 text-center border-0 shadow-sm" style="border-left: 5px solid #28a745 !important;">
+                    <small class="text-muted text-uppercase fw-bold">Slobodno</small>
+                    <h2 class="mb-0 text-success fw-bold">@StanService.Stanovi.Count(s => s.Status == "Slobodan")</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 text-center border-0 shadow-sm" style="border-left: 5px solid #dc3545 !important;">
+                    <small class="text-muted text-uppercase fw-bold">Zauzeto</small>
+                    <h2 class="mb-0 text-danger fw-bold">@StanService.Stanovi.Count(s => s.Status == "Zauzet")</h2>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (StanService.Stanovi == null)
+    {
+        <div class="d-flex justify-content-center my-5">
+            <div class="spinner-grow text-primary" role="status"></div>
+            <span class="ms-3 pt-1">Učitavanje stanova...</span>
+        </div>
+    }
+    else if (StanService.Stanovi.Count == 0)
+    {
+        <div class="alert alert-info shadow-sm border-0">
+            <i class="bi bi-info-circle-fill me-2"></i> Ova zgrada još uvek nema unetih stanova.
+        </div>
+    }
+    else
+    {
+        <div class="table-container shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Oznaka</th>
+                        <th>Sprat</th>
+                        <th>Površina</th>
+                        <th>Sobe</th>
+                        <th>Vlasnik</th>
+                        <th>Status</th>
+                        <th class="text-center">Akcije</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var stan in StanService.Stanovi)
+                    {
+                        <tr>
+                            <td class="fw-bold text-dark">@stan.OznakaStana</td>
+                            <td><span class="badge bg-light text-dark border">@stan.Sprat. sprat</span></td>
+                            <td>@stan.PovrsinaM2 m²</td>
+                            <td>@stan.BrojSoba</td>
+                            <td>
+                                @if (stan.Vlasnik != null)
+                                {
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle bg-primary text-white me-2 d-flex align-items-center justify-content-center shadow-sm"
+                                             style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            @stan.Vlasnik.Ime[0]@stan.Vlasnik.Prezime[0]
+                                        </div>
+                                        <span class="fw-medium">@stan.Vlasnik.Ime @stan.Vlasnik.Prezime</span>
+                                    </div>
+                                }
+                                else if (stan.Status == "Zauzet")
+                                {
+                                    <span class="text-dark fw-bold">
+                                        <i class="bi bi-person-check-fill me-1 text-primary"></i> Ima vlasnika
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small italic">
+                                        <i class="bi bi-person-dash me-1"></i> Nema vlasnika
+                                    </span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill shadow-sm @(stan.Status == "Slobodan" ? "bg-success" : stan.Status == "Zauzet" ? "bg-danger" : "bg-warning text-dark")">
+                                    @stan.Status
+                                </span>
+                            </td>
+                            <td class="text-center" style="min-width: 160px;">
+                                <div class="d-flex justify-content-center gap-2">
+                                    @if (stan.Status == "Slobodan")
+                                    {
+                                        <button class="btn btn-action btn-usel" title="Useli" @onclick="(() => Useli(stan.IdStana))">
+                                            <i class="bi bi-person-plus-fill"></i> <span>Useli</span>
+                                        </button>
+                                    }
+                                    else if (stan.Status == "Zauzet")
+                                    {
+                                        <button class="btn btn-action btn-isel" title="Iseli" @onclick="(() => Iseli(stan))">
+                                            <i class="bi bi-person-x-fill"></i> <span>Iseli</span>
+                                        </button>
+                                    }
+
+                                    <button class="btn btn-action btn-edit" title="Izmeni" @onclick="(() => Izmeni(stan.IdStana))">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+
+                                    <button class="btn btn-action btn-delete" title="Obriši" @onclick="(() => Obrisi(stan.IdStana))">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .table-container {
+        background: #ffffff !important;
+        border-radius: 15px;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+
+    /* Novi stilovi za akcije */
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        background: white;
+        border: 1px solid #e0e0e0;
+        height: 32px;
+    }
+
+        .btn-action i {
+            font-size: 1rem;
+        }
+
+        .btn-action span {
+            margin-left: 5px;
+        }
+
+    .btn-usel {
+        color: #198754;
+        border-color: #198754;
+    }
+
+        .btn-usel:hover {
+            background: #198754;
+            color: white;
+        }
+
+    .btn-isel {
+        color: #dc3545;
+        border-color: #dc3545;
+    }
+
+        .btn-isel:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+    .btn-edit {
+        color: #ffc107;
+        border-color: #ffc107;
+    }
+
+        .btn-edit:hover {
+            background: #ffc107;
+            color: white;
+        }
+
+    .btn-delete {
+        color: #6c757d;
+        border-color: #6c757d;
+    }
+
+        .btn-delete:hover {
+            background: #6c757d;
+            color: white;
+        }
+
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+@code {
+    [Parameter] public int IdZgrade { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await UcitajPodatke();
+    }
+
+    private async Task UcitajPodatke()
+    {
+        if (IdZgrade > 0)
+        {
+            await StanService.GetStanoviPoZgradi(IdZgrade);
+        }
+        else
+        {
+            await StanService.GetStanovi();
+        }
+
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("filter", out var filterValue))
+        {
+            if (filterValue == "slobodni" && StanService.Stanovi != null)
+            {
+                StanService.Stanovi = StanService.Stanovi.Where(s => s.Status == "Slobodan").ToList();
+            }
+        }
+    }
+
+    void Useli(int id) => Navigation.NavigateTo($"/useli-stanara/{id}");
+
+    async Task Iseli(Stan stan)
+    {
+        stan.IdVlasnika = null;
+        stan.Status = "Slobodan";
+        await StanService.UpdateStan(stan);
+        await UcitajPodatke();
+    }
+
+    async Task Obrisi(int id)
+    {
+        await StanService.DeleteStan(id);
+        await UcitajPodatke();
+    }
+
+    void Izmeni(int id) => Navigation.NavigateTo($"/izmeni-stan/{id}");
+    void DodajStan() => Navigation.NavigateTo($"/dodaj-stan/{IdZgrade}");
+    void Nazad() => Navigation.NavigateTo("/zgrade");
+}

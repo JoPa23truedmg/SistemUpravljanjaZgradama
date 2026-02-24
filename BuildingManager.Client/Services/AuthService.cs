@@ -9,9 +9,9 @@ namespace BuildingManager.Client.Services
     {
         private readonly HttpClient _httpClient;
         private readonly ILocalStorageService _localStorage;
-        private readonly AuthenticationStateProvider _authStateProvider; // 1. DODATO
+        private readonly AuthenticationStateProvider _authStateProvider; 
 
-        // 2. IZMENJEN KONSTRUKTOR (dodat authStateProvider)
+        
         public AuthService(HttpClient httpClient, ILocalStorageService localStorage, AuthenticationStateProvider authStateProvider)
         {
             _httpClient = httpClient;
@@ -29,11 +29,10 @@ namespace BuildingManager.Client.Services
 
                 if (result != null && !string.IsNullOrEmpty(result.Token))
                 {
-                    // Čuvamo token
+                    
                     await _localStorage.SetItemAsync("authToken", result.Token);
 
-                    // 3. OBAVEŠTAVAMO SISTEM DA SE KORISNIK ULOGOVAO
-                    // Ovim se pokreće GetAuthenticationStateAsync u CustomAuthStateProvider-u
+                    
                     await _authStateProvider.GetAuthenticationStateAsync();
 
                     return null;
@@ -47,7 +46,7 @@ namespace BuildingManager.Client.Services
         {
             await _localStorage.RemoveItemAsync("authToken");
 
-            // 4. OBAVEŠTAVAMO SISTEM DA JE KORISNIK ODLOGOVAN
+            
             await _authStateProvider.GetAuthenticationStateAsync();
         }
     }

@@ -1,0 +1,65 @@
+﻿@page "/register"
+@using BuildingManager.Shared.Models
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Registracija novog naloga</h4>
+                </div>
+                <div class="card-body">
+                    <EditForm Model="regModel" OnValidSubmit="HandleRegister">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Email adresa</label>
+                            <InputText @bind-Value="regModel.Email" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Lozinka</label>
+                            <InputText @bind-Value="regModel.Password" type="password" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Potvrdi lozinku</label>
+                            <InputText @bind-Value="regModel.ConfirmPassword" type="password" class="form-control" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorMessage))
+                        {
+                            <div class="alert alert-danger">@errorMessage</div>
+                        }
+
+                        <button type="submit" class="btn btn-primary w-100">Registruj se</button>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterModel regModel = new RegisterModel();
+    private string errorMessage = "";
+
+    private async Task HandleRegister()
+    {
+        errorMessage = "";
+        
+        var result = await Http.PostAsJsonAsync("api/auth/register", regModel);
+
+        if (result.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/login");
+        }
+        else
+        {
+            errorMessage = "Došlo je do greške prilikom registracije. Možda korisnik već postoji.";
+        }
+    }
+}

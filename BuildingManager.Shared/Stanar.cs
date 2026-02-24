@@ -1,22 +1,22 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace BuildingManager.Shared.Models; // Koristimo file-scoped namespace za .NET 10
+namespace BuildingManager.Shared.Models; 
 
 public class Stanar
 {
     [Key]
-    public int IdStanara { get; set; } // [cite: 25]
+    public int IdStanara { get; set; } 
 
     [Required]
-    public string Ime { get; set; } = string.Empty; // [cite: 25]
+    public string Ime { get; set; } = string.Empty; 
 
     [Required]
-    public string Prezime { get; set; } = string.Empty; // [cite: 26]
+    public string Prezime { get; set; } = string.Empty;
 
     [RegularExpression(@"^[0-9]{13}$", ErrorMessage = "JMBG mora imati 13 cifara")]
-    public string Jmbg { get; set; } = string.Empty; // [cite: 27]
+    public string Jmbg { get; set; } = string.Empty; 
 
-    public string? Telefon { get; set; } // [cite: 27]
+    public string? Telefon { get; set; } 
 
     [EmailAddress]
     public string? Email { get; set; } 

@@ -30,9 +30,14 @@
                             <div class="alert alert-danger">@errorMessage</div>
                         }
 
-                        <button type="submit" class="btn btn-primary w-100" disabled="@isSubmitting">
+                        <button type="submit" class="btn btn-primary w-100 mb-3" disabled="@isSubmitting">
                             @(isSubmitting ? "Prijava u toku..." : "Prijavi se")
                         </button>
+
+                        @* DODATO: Link ka registraciji *@
+                        <div class="text-center border-top pt-3">
+                            <p class="mb-0">Nemate nalog? <a href="/register" class="text-primary fw-bold" style="text-decoration: none;">Registrujte se ovde</a></p>
+                        </div>
                     </EditForm>
                 </div>
             </div>
@@ -54,7 +59,6 @@
 
         if (result == null)
         {
-            // Ako je result null, znači da nema greške i da smo dobili token
             NavigationManager.NavigateTo("/");
         }
         else

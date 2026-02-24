@@ -8,4 +8,5 @@ public interface IZgradaService
     Task GetZgrade();
     Task CreateZgrada(Zgrada zgrada);
     Task DeleteZgrada(int id);
+    Task<DashboardStats> GetDashboardStats();
 }

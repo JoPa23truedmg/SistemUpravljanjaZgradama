@@ -1,0 +1,118 @@
+﻿@page "/izmeni-stan/{IdStana:int}"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@inject IStanService StanService
+@inject IVlasnikService VlasnikService
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Izmeni Stan - @(stan?.OznakaStana ?? "Učitavanje...")</h4>
+            <span class="badge bg-dark">ID Zgrade: @(stan?.IdZgrade ?? 0)</span>
+        </div>
+        <div class="card-body">
+            @if (stan == null || VlasnikService.Vlasnici == null)
+            {
+                <div class="text-center p-5">
+                    <div class="spinner-border text-warning" role="status"></div>
+                    <p class="mt-2">Učitavanje podataka...</p>
+                </div>
+            }
+            else
+            {
+                <EditForm Model="stan" OnValidSubmit="Update">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" />
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Vlasnik Stana</label>
+                            <InputSelect @bind-Value="stan.IdVlasnika" class="form-select">
+                                <option value="">-- Bez vlasnika --</option>
+                                @foreach (var v in VlasnikService.Vlasnici)
+                                {
+                                    <option value="@v.IdVlasnika">@v.Ime @v.Prezime</option>
+                                }
+                            </InputSelect>
+                            <small class="text-muted d-block mt-1">Ako vlasnik nije na listi, dodaj ga u meniju "Vlasnici".</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Status</label>
+                            <InputSelect @bind-Value="stan.Status" class="form-select">
+                                <option value="Slobodan">Slobodan</option>
+                                <option value="Zauzet">Zauzet</option>
+                                <option value="U pripremi">U pripremi</option>
+                            </InputSelect>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Površina (m²)</label>
+                            <InputNumber @bind-Value="stan.PovrsinaM2" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Broj Soba</label>
+                            <InputNumber @bind-Value="stan.BrojSoba" class="form-control" />
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Sprat</label>
+                            <InputNumber @bind-Value="stan.Sprat" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 border-top pt-3">
+                        <button type="submit" class="btn btn-success px-5 shadow-sm">
+                            Sačuvaj izmene
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" @onclick="Nazad">
+                            Odustani
+                        </button>
+                    </div>
+                </EditForm>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int IdStana { get; set; }
+    private Stan stan = null; 
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            
+            stan = await StanService.GetStanById(IdStana);
+
+            
+            await VlasnikService.GetVlasnike();
+        }
+        catch (Exception)
+        {
+            
+            Navigation.NavigateTo("/zgrade");
+        }
+    }
+
+    async Task Update()
+    {
+        if (stan != null)
+        {
+            await StanService.UpdateStan(stan);
+            Navigation.NavigateTo($"/stanovi/{stan.IdZgrade}");
+        }
+    }
+
+    void Nazad()
+    {
+        if (stan != null)
+            Navigation.NavigateTo($"/stanovi/{stan.IdZgrade}");
+        else
+            Navigation.NavigateTo("/zgrade");
+    }
+}

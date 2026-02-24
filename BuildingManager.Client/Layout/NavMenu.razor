@@ -1,51 +1,60 @@
-﻿@using Microsoft.AspNetCore.Components.Authorization
-
-<div class="top-row ps-3 navbar navbar-dark">
+﻿<div class="top-row ps-3 navbar navbar-dark shadow-sm" style="background: rgba(0,0,0,0.1);">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Building Manager</a>
+        <a class="navbar-brand fw-bold d-flex align-items-center" href="">
+            <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">
+                <i class="bi bi-intersect"></i>
+            </div>
+            <span style="letter-spacing: 1px;">Zgrada360</span>
+        </a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
     </div>
 </div>
 
-<div class="nav-scrollable">
-    <nav class="flex-column">
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="flex-column mt-3">
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill" aria-hidden="true"></span> Početna
+            <NavLink class="nav-link rounded-3 mb-2" href="" Match="NavLinkMatch.All">
+                <i class="bi bi-house-door-fill me-3"></i> Početna
             </NavLink>
         </div>
 
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="zgrade">
-                        <span class="bi bi-building" aria-hidden="true"></span> Zgrade
-                    </NavLink>
-                </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link rounded-3 mb-2" href="zgrade">
+                <i class="bi bi-geo-alt-fill me-3"></i> Zgrade
+            </NavLink>
+        </div>
 
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="logout" @onclick="HandleLogout">
-                        <span class="bi bi-arrow-bar-left" aria-hidden="true"></span> Odjavi se (@context.User.Identity.Name)
-                    </NavLink>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="login">
-                        <span class="bi bi-person-badge-fill" aria-hidden="true"></span> Prijava
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link rounded-3 mb-2" href="stanovi">
+                <i class="bi bi-door-closed-fill me-3"></i> Stanovi
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link rounded-3 mb-2" href="vlasnici">
+                <i class="bi bi-people-fill me-3"></i> Vlasnici
+            </NavLink>
+        </div>
+
+        <hr class="text-white-50 mx-3 my-4" />
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link rounded-3 text-white-50" href="logout">
+                <i class="bi bi-box-arrow-right me-3"></i> Odjavi se
+            </NavLink>
+        </div>
     </nav>
 </div>
 
 @code {
-    [Inject] private BuildingManager.Client.Services.AuthService AuthService { get; set; } = default!;
-    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private bool collapseNavMenu = true;
 
-    private async Task HandleLogout()
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
     {
-        await AuthService.Logout();
-        Navigation.NavigateTo("/");
+        collapseNavMenu = !collapseNavMenu;
     }
 }

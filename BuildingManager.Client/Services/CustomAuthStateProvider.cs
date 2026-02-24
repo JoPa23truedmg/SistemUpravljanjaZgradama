@@ -19,7 +19,7 @@ namespace BuildingManager.Client.Services
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            // Uzimamo token iz onog LocalStorage-a koji smo malopre popravili
+            
             string token = await _localStorage.GetItemAsStringAsync("authToken");
 
             var identity = new ClaimsIdentity();
@@ -48,7 +48,7 @@ namespace BuildingManager.Client.Services
             return state;
         }
 
-        // Pomoćna metoda za čitanje podataka iz JWT tokena
+        
         private IEnumerable<Claim> ParseClaimsFromJwt(string jwt)
         {
             var payload = jwt.Split('.')[1];

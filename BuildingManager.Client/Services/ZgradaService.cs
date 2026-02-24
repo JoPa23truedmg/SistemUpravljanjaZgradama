@@ -12,7 +12,7 @@ public class ZgradaService : IZgradaService
         _http = http;
     }
 
-    // Inicijalizacija sprečava pucanje pre nego što API odgovori
+    
     public List<Zgrada> Zgrade { get; set; } = new List<Zgrada>();
 
     public async Task GetZgrade()
@@ -39,5 +39,10 @@ public class ZgradaService : IZgradaService
     public async Task DeleteZgrada(int id)
     {
         await _http.DeleteAsync($"api/Zgradas/{id}");
+    }
+    public async Task<DashboardStats> GetDashboardStats()
+    {
+        var result = await _http.GetFromJsonAsync<DashboardStats>("api/Zgradas/stats");
+        return result ?? new DashboardStats();
     }
 }

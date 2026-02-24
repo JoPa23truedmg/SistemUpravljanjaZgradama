@@ -1,0 +1,51 @@
+﻿@page "/dodaj-vlasnika"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@inject IVlasnikService VlasnikService
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Dodaj Novog Vlasnika</h4>
+        </div>
+        <div class="card-body">
+            <EditForm Model="vlasnik" OnValidSubmit="Sacuvaj">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label>Ime</label>
+                    <InputText @bind-Value="vlasnik.Ime" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Prezime</label>
+                    <InputText @bind-Value="vlasnik.Prezime" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Telefon</label>
+                    <InputText @bind-Value="vlasnik.Telefon" class="form-control" />
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success">Sačuvaj Vlasnika</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Nazad">Nazad</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    Vlasnik vlasnik = new Vlasnik();
+
+    async Task Sacuvaj()
+    {
+        await VlasnikService.CreateVlasnik(vlasnik);
+        Navigation.NavigateTo("/vlasnici"); 
+    }
+
+    void Nazad() => Navigation.NavigateTo("/vlasnici");
+}

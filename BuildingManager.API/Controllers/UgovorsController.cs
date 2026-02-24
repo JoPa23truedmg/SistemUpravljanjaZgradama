@@ -21,17 +21,17 @@ namespace BuildingManager.API.Controllers
             _context = context;
         }
 
-        // GET: api/Ugovori
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Ugovor>>> GetUgovori()
         {
             return await _context.Ugovori
-                .Include(u => u.Stan)   // "Lepi" podatke o stanu
-                .Include(u => u.Stanar) // "Lepi" podatke o stanaru
+                .Include(u => u.Stan)   
+                .Include(u => u.Stanar) 
                 .ToListAsync();
         }
 
-        // GET: api/Ugovori/5
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Ugovor>> GetUgovor(int id)
         {
@@ -48,8 +48,8 @@ namespace BuildingManager.API.Controllers
             return ugovor;
         }
 
-        // PUT: api/Ugovors/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
+        
         [HttpPut("{id}")]
         public async Task<IActionResult> PutUgovor(int id, Ugovor ugovor)
         {
@@ -79,8 +79,8 @@ namespace BuildingManager.API.Controllers
             return NoContent();
         }
 
-        // POST: api/Ugovors
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
+        
         [HttpPost]
         public async Task<ActionResult<Ugovor>> PostUgovor(Ugovor ugovor)
         {
@@ -90,7 +90,7 @@ namespace BuildingManager.API.Controllers
             return CreatedAtAction("GetUgovor", new { id = ugovor.IdUgovora }, ugovor);
         }
 
-        // DELETE: api/Ugovors/5
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUgovor(int id)
         {

@@ -1,0 +1,2 @@
+﻿ALTER TABLE [dbo].[Vlasnici]
+ADD [JMBG] NVARCHAR (13) NULL;

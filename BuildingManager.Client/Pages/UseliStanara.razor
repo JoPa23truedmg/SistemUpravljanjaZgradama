@@ -1,0 +1,73 @@
+﻿@page "/useli-stanara/{IdStana:int}"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@inject IStanService StanService
+@inject IVlasnikService VlasnikService
+@inject NavigationManager Nav
+@attribute [Authorize]
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h4><i class="bi bi-person-plus"></i> Useljavanje stanara</h4>
+        </div>
+        <div class="card-body">
+            @if (stan == null || VlasnikService.Vlasnici == null)
+            {
+                <div class="d-flex align-items-center">
+                    <div class="spinner-border text-success me-2" role="status"></div>
+                    <span>Učitavanje podataka o stanu i vlasnicima...</span>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <strong>Stan:</strong> @stan.OznakaStana | <strong>Sprat:</strong> @stan.Sprat
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Izaberite vlasnika sa liste:</label>
+                    <select class="form-select" @bind="izabraniVlasnikId">
+                        <option value="0">-- Izaberite vlasnika --</option>
+                        @foreach (var v in VlasnikService.Vlasnici)
+                        {
+                            @* IZBAČEN JMBG ODAVDE *@
+                            <option value="@v.IdVlasnika">@v.Ime @v.Prezime</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-success" @onclick="PotvrdiUseljenje" disabled="@(izabraniVlasnikId == 0)">
+                        Potvrdi i useli
+                    </button>
+                    <button class="btn btn-secondary" @onclick='() => Nav.NavigateTo("/stanovi")'>Otkaži</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int IdStana { get; set; }
+    private Stan? stan;
+    private int izabraniVlasnikId = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        stan = await StanService.GetStanById(IdStana);
+        await VlasnikService.GetVlasnike();
+    }
+
+    private async Task PotvrdiUseljenje()
+    {
+        if (stan != null && izabraniVlasnikId > 0)
+        {
+            stan.IdVlasnika = izabraniVlasnikId;
+            stan.Status = "Zauzet";
+
+            await StanService.UpdateStan(stan);
+            Nav.NavigateTo("/stanovi");
+        }
+    }
+}

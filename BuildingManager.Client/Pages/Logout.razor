@@ -6,6 +6,6 @@
     protected override async Task OnInitializedAsync()
     {
         await AuthService.Logout();
-        Nav.NavigateTo("/login", true); // "true" radi force reload da očisti sve iz memorije
+        Nav.NavigateTo("/login", true); 
     }
 }

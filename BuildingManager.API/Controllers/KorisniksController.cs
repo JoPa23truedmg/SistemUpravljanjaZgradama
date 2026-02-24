@@ -21,14 +21,14 @@ namespace BuildingManager.API.Controllers
             _context = context;
         }
 
-        // GET: api/Korisniks
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Korisnik>>> GetKorisnici()
         {
             return await _context.Korisnici.ToListAsync();
         }
 
-        // GET: api/Korisniks/5
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Korisnik>> GetKorisnik(int id)
         {
@@ -42,7 +42,7 @@ namespace BuildingManager.API.Controllers
             return korisnik;
         }
 
-        // PUT: api/Korisniks/5
+        
         [HttpPut("{id}")]
         public async Task<IActionResult> PutKorisnik(int id, Korisnik korisnik)
         {
@@ -72,8 +72,7 @@ namespace BuildingManager.API.Controllers
             return NoContent();
         }
 
-        // POST: api/Korisniks
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+       
         [HttpPost]
         public async Task<ActionResult<Korisnik>> PostKorisnik(Korisnik korisnik)
         {
@@ -83,7 +82,7 @@ namespace BuildingManager.API.Controllers
             return CreatedAtAction("GetKorisnik", new { id = korisnik.IdKorisnika }, korisnik);
         }
 
-        // DELETE: api/Korisniks/5
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteKorisnik(int id)
         {

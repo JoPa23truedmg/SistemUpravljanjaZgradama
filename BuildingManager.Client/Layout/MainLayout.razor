@@ -8,7 +8,7 @@
 
     <main>
         <div class="top-row px-4">
-            @* Ovaj deo prikazuje ko je ulogovan u gornjem desnom uglu *@
+            @*  *@
             <AuthorizeView>
                 <Authorized>
                     <span class="me-3">Ulogovani ste kao: <b>@context.User.Identity?.Name</b></span>
@@ -24,7 +24,7 @@
         </div>
 
         <article class="content px-4">
-            @* Ovde se učitavaju tvoje stranice (Home, Login, Zgrade...) *@
+            @*  *@
             @Body
         </article>
     </main>

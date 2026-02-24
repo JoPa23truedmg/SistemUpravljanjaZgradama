@@ -20,19 +20,19 @@ namespace BuildingManager.API.Controllers
         {
             _context = context;
         }
-        // GET: api/Uplate
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Uplata>>> GetUplate()
         {
             return await _context.Uplate
-                .Include(up => up.Ugovor!)                // Poveži uplatu sa ugovorom
-                    .ThenInclude(ug => ug.Stanar!)        // Iz ugovora odmah povuci i stanara
+                .Include(up => up.Ugovor!)                
+                    .ThenInclude(ug => ug.Stanar!)        
                 .Include(up => up.Ugovor!)
-                    .ThenInclude(ug => ug.Stan!)          // Iz ugovora odmah povuci i stan
+                    .ThenInclude(ug => ug.Stan!)          
                 .ToListAsync();
         }
 
-        // GET: api/Uplate/5
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Uplata>> GetUplata(int id)
         {
@@ -51,8 +51,8 @@ namespace BuildingManager.API.Controllers
             return uplata;
         }
 
-        // PUT: api/Uplatas/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
+        
         [HttpPut("{id}")]
         public async Task<IActionResult> PutUplata(int id, Uplata uplata)
         {
@@ -82,8 +82,8 @@ namespace BuildingManager.API.Controllers
             return NoContent();
         }
 
-        // POST: api/Uplatas
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
+        
         [HttpPost]
         public async Task<ActionResult<Uplata>> PostUplata(Uplata uplata)
         {
@@ -93,7 +93,7 @@ namespace BuildingManager.API.Controllers
             return CreatedAtAction("GetUplata", new { id = uplata.IdUplate }, uplata);
         }
 
-        // DELETE: api/Uplatas/5
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUplata(int id)
         {

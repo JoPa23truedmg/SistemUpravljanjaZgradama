@@ -1,15 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using BuildingManager.API.Data;
+using BuildingManager.Shared.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using BuildingManager.API.Data;
-using BuildingManager.Shared.Models;
 
 namespace BuildingManager.API.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class StansController : ControllerBase
@@ -21,37 +18,61 @@ namespace BuildingManager.API.Controllers
             _context = context;
         }
 
-        // GET: api/Stans
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stan>>> GetStanovi()
         {
-            return await _context.Stanovi.ToListAsync();
+            
+            return await _context.Stanovi
+                .Include(s => s.Vlasnik)
+                .AsNoTracking() 
+                .ToListAsync();
         }
 
-        // GET: api/Stans/5
+        
+        [HttpGet("Slobodni")]
+        public async Task<ActionResult<IEnumerable<Stan>>> GetSlobodniStanovi()
+        {
+            return await _context.Stanovi
+                .Where(s => s.Status == "Slobodan")
+                .Include(s => s.Zgrada)
+                .ToListAsync();
+        }
+
+        
+        [HttpGet("Zgrada/{zgradaId}")]
+        public async Task<ActionResult<IEnumerable<Stan>>> GetStanoviPoZgradi(int zgradaId)
+        {
+            return await _context.Stanovi
+                .Where(s => s.IdZgrade == zgradaId)
+                .Include(s => s.Vlasnik)
+                .ToListAsync();
+        }
+
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Stan>> GetStan(int id)
         {
-            // Umesto FindAsync, koristimo FirstOrDefaultAsync sa Include-om
             var stan = await _context.Stanovi
-                .Include(s => s.Zgrada) // Ovo "lepi" podatke o zgradi uz stan
+                .Include(s => s.Zgrada)
+                .Include(s => s.Vlasnik)
                 .FirstOrDefaultAsync(m => m.IdStana == id);
 
-            if (stan == null)
-            {
-                return NotFound();
-            }
+            if (stan == null) return NotFound();
 
             return stan;
         }
-        // PUT: api/Stans/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+
+        
         [HttpPut("{id}")]
         public async Task<IActionResult> PutStan(int id, Stan stan)
         {
-            if (id != stan.IdStana)
+            if (id != stan.IdStana) return BadRequest();
+
+            // Automatski ažuriramo status ako se dodeli vlasnik
+            if (stan.IdVlasnika != null && stan.Status == "Slobodan")
             {
-                return BadRequest();
+                stan.Status = "Zauzet";
             }
 
             _context.Entry(stan).State = EntityState.Modified;
@@ -62,21 +83,14 @@ namespace BuildingManager.API.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!StanExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
+                if (!StanExists(id)) return NotFound();
+                else throw;
             }
 
             return NoContent();
         }
 
-        // POST: api/Stans
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
         [HttpPost]
         public async Task<ActionResult<Stan>> PostStan(Stan stan)
         {
@@ -84,18 +98,14 @@ namespace BuildingManager.API.Controllers
             await _context.SaveChangesAsync();
 
             return CreatedAtAction("GetStan", new { id = stan.IdStana }, stan);
-
         }
 
-        // DELETE: api/Stans/5
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteStan(int id)
         {
             var stan = await _context.Stanovi.FindAsync(id);
-            if (stan == null)
-            {
-                return NotFound();
-            }
+            if (stan == null) return NotFound();
 
             _context.Stanovi.Remove(stan);
             await _context.SaveChangesAsync();

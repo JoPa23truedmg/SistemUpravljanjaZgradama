@@ -16,4 +16,5 @@ public class Zgrada
     public int BrojSpratova { get; set; }
     public int GodinaIzgradnje { get; set; }
     public string TipZgrade { get; set; } = string.Empty;
+    public List<Stan> Stanovi { get; set; } = new List<Stan>();
 }

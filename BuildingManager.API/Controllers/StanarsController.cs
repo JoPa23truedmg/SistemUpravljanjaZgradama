@@ -21,14 +21,14 @@ namespace BuildingManager.API.Controllers
             _context = context;
         }
 
-        // GET: api/Stanars
+        
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Stanar>>> GetStanari()
         {
             return await _context.Stanari.ToListAsync();
         }
 
-        // GET: api/Stanars/5
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<Stanar>> GetStanar(int id)
         {
@@ -42,8 +42,8 @@ namespace BuildingManager.API.Controllers
             return stanar;
         }
 
-        // PUT: api/Stanars/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
+        
         [HttpPut("{id}")]
         public async Task<IActionResult> PutStanar(int id, Stanar stanar)
         {
@@ -72,9 +72,7 @@ namespace BuildingManager.API.Controllers
 
             return NoContent();
         }
-
-        // POST: api/Stanars
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
+        
         [HttpPost]
         public async Task<ActionResult<Stanar>> PostStanar(Stanar stanar)
         {
@@ -84,7 +82,7 @@ namespace BuildingManager.API.Controllers
             return CreatedAtAction("GetStanar", new { id = stanar.IdStanara }, stanar);
         }
 
-        // DELETE: api/Stanars/5
+        
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteStanar(int id)
         {

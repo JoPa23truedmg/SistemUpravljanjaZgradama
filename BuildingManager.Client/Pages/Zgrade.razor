@@ -7,53 +7,116 @@
 @inject IJSRuntime JSRuntime
 @attribute [Authorize]
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3>Lista Zgrada</h3>
-    <button class="btn btn-primary" @onclick="DodajNovu">Dodaj Novu Zgradu</button>
+<div class="container-fluid animate-fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-primary">
+            <i class="bi bi-geo-alt-fill"></i> Lista Zgrada
+        </h3>
+        <button class="btn btn-primary shadow-sm" @onclick="DodajNovu">
+            <i class="bi bi-plus-circle"></i> Dodaj Novu Zgradu
+        </button>
+    </div>
+
+    @if (ZgradaService.Zgrade != null && ZgradaService.Zgrade.Count > 0)
+    {
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card p-3 text-center border-0 shadow-sm" style="border-left: 5px solid #663399 !important;">
+                    <small class="text-muted text-uppercase fw-bold">Ukupno Zgrada</small>
+                    <h2 class="mb-0 fw-bold">@ZgradaService.Zgrade.Count</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card p-3 text-center border-0 shadow-sm" style="border-left: 5px solid #1b6ec2 !important;">
+                    <small class="text-muted text-uppercase fw-bold">Pronađeno</small>
+                    <h2 class="mb-0 text-primary fw-bold">@FiltriraneZgrade.Count</h2>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-2">
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" class="form-control border-0 shadow-none"
+                       placeholder="Pretraži po nazivu ili adresi..."
+                       @bind="searchTerm" @bind:event="oninput" />
+            </div>
+        </div>
+    </div>
+
+    @if (ZgradaService.Zgrade == null)
+    {
+        <div class="d-flex justify-content-center my-5">
+            <div class="spinner-grow text-primary" role="status"></div>
+            <span class="ms-3 pt-1">Učitavanje podataka...</span>
+        </div>
+    }
+    else if (ZgradaService.Zgrade.Count == 0)
+    {
+        <div class="alert alert-info border-0 shadow-sm">
+            <i class="bi bi-info-circle-fill me-2"></i> Nema pronađenih zgrada u bazi.
+        </div>
+    }
+    else
+    {
+        <div class="table-container shadow-sm">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Naziv</th>
+                        <th>Adresa</th>
+                        <th>Spratovi</th>
+                        <th>Godina</th>
+                        <th class="text-center">Akcije</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var zgrada in FiltriraneZgrade)
+                    {
+                        <tr>
+                            <td class="fw-bold">
+                                <i class="bi bi-building me-2 text-primary"></i> @zgrada.Naziv
+                            </td>
+                            <td>@zgrada.Adresa</td>
+                            <td><span class="badge bg-light text-dark border">@zgrada.BrojSpratova spratova</span></td>
+                            <td>@zgrada.GodinaIzgradnje.</td>
+                            <td class="text-center">
+                                <div class="btn-group shadow-sm" role="group" style="border-radius: 8px; overflow: hidden;">
+                                    <button class="btn btn-white btn-sm text-primary border-end" title="Pogledaj Stanove" @onclick="(() => PogledajStanove(zgrada.IdZgrade))">
+                                        <i class="bi bi-door-open-fill"></i> Stanovi
+                                    </button>
+                                    <button class="btn btn-white btn-sm text-danger" title="Obriši" @onclick="(() => Obrisi(zgrada.IdZgrade))">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (FiltriraneZgrade.Count == 0 && !string.IsNullOrEmpty(searchTerm))
+            {
+                <div class="text-center p-5 text-muted">
+                    <i class="bi bi-search display-4 d-block mb-2"></i>
+                    Nema rezultata za pretragu: "<strong>@searchTerm</strong>"
+                </div>
+            }
+        </div>
+    }
 </div>
 
-@if (ZgradaService.Zgrade == null)
-{
-    <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Učitavanje...</span>
-    </div>
-}
-else if (ZgradaService.Zgrade.Count == 0)
-{
-    <div class="alert alert-info">Nema pronađenih zgrada u bazi.</div>
-}
-else
-{
-    <table class="table table-hover">
-        <thead class="table-dark">
-            <tr>
-                <th>Naziv</th>
-                <th>Adresa</th>
-                <th>Spratovi</th>
-                <th>Godina</th>
-                <th>Akcije</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var zgrada in ZgradaService.Zgrade)
-            {
-                <tr>
-                    <td>@zgrada.Naziv</td>
-                    <td>@zgrada.Adresa</td>
-                    <td>@zgrada.BrojSpratova</td>
-                    <td>@zgrada.GodinaIzgradnje</td>
-                    <td>
-                        <button class="btn btn-sm btn-danger" @onclick="(() => Obrisi(zgrada.IdZgrade))">
-                            <i class="bi bi-trash"></i> Obriši
-                        </button>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
 @code {
+    private string searchTerm = "";
+
+    private List<Zgrada> FiltriraneZgrade => ZgradaService.Zgrade
+        .Where(z => string.IsNullOrWhiteSpace(searchTerm) ||
+                    z.Naziv.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                    z.Adresa.Contains(searchTerm, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
     protected override async Task OnInitializedAsync()
     {
         await ZgradaService.GetZgrade();
@@ -61,18 +124,16 @@ else
 
     async Task Obrisi(int id)
     {
-        // Jednostavna JS potvrda u browseru
         bool potvrdjeno = await JSRuntime.InvokeAsync<bool>("confirm", "Da li ste sigurni da želite da obrišete ovu zgradu?");
 
         if (potvrdjeno)
         {
             await ZgradaService.DeleteZgrada(id);
-            await ZgradaService.GetZgrade(); // Osveži listu na ekranu
+            await ZgradaService.GetZgrade();
         }
     }
 
-    void DodajNovu()
-    {
-        Navigation.NavigateTo("/dodaj-zgradu");
-    }
+    void DodajNovu() => Navigation.NavigateTo("/dodaj-zgradu");
+
+    void PogledajStanove(int id) => Navigation.NavigateTo($"/stanovi/{id}");
 }

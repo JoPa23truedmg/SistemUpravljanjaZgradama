@@ -1,0 +1,80 @@
+﻿@page "/dodaj-stan/{IdZgrade:int}"
+@using BuildingManager.Shared.Models
+@using BuildingManager.Client.Services
+@inject IStanService StanService
+@inject NavigationManager Navigation
+@attribute [Authorize]
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Dodaj Novi Stan</h4>
+        </div>
+        <div class="card-body">
+            <EditForm Model="noviStan" OnValidSubmit="SacuvajStan">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Oznaka Stana (npr. S15)</label>
+                        <InputText @bind-Value="noviStan.OznakaStana" class="form-control" placeholder="Unesite broj ili oznaku" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Sprat</label>
+                        <InputNumber @bind-Value="noviStan.Sprat" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Površina (m2)</label>
+                        <InputNumber @bind-Value="noviStan.PovrsinaM2" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Broj Soba</label>
+                        <InputNumber @bind-Value="noviStan.BrojSoba" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Status</label>
+                    <InputSelect @bind-Value="noviStan.Status" class="form-select">
+                        <option value="Slobodan">Slobodan</option>
+                        <option value="Zauzet">Zauzet</option>
+                        <option value="U pripremi">U pripremi</option>
+                    </InputSelect>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-success">Sačuvaj Stan</button>
+                    <button type="button" class="btn btn-secondary" @onclick="Odustani">Odustani</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int IdZgrade { get; set; }
+
+    private Stan noviStan = new Stan();
+
+    protected override void OnInitialized()
+    {
+        
+        noviStan.IdZgrade = IdZgrade;
+        noviStan.Status = "Slobodan"; 
+    }
+
+    async Task SacuvajStan()
+    {
+        await StanService.CreateStan(noviStan);
+        Navigation.NavigateTo($"/stanovi/{IdZgrade}");
+    }
+
+    void Odustani()
+    {
+        Navigation.NavigateTo($"/stanovi/{IdZgrade}");
+    }
+}

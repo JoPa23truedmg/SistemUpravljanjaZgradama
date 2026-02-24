@@ -13,5 +13,6 @@ public class DataContext : DbContext
     public DbSet<Stanar> Stanari { get; set; }
     public DbSet<Ugovor> Ugovori { get; set; }
     public DbSet<Uplata> Uplate { get; set; }
-   
+    public DbSet<Vlasnik> Vlasnici { get; set; }
+
 }
