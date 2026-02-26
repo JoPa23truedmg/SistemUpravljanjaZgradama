@@ -2,4 +2,5 @@
   <Project Path="BuildingManager.API/BuildingManager.API.csproj" />
   <Project Path="BuildingManager.Client/BuildingManager.Client.csproj" />
   <Project Path="BuildingManager.Shared/BuildingManager.Shared.csproj" />
+  <Project Path="BuildingManager.Tests/BuildingManager.Tests.csproj" Id="5cbc8894-5192-4b4c-bd6e-1cedd7d72bd2" />
 </Solution>
